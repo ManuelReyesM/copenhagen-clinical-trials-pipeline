@@ -52,8 +52,13 @@ pytest
 | duplicate_site | fixed | same study + facility + city listed twice |
 
 ## Data quality findings
-(Fill from `docs/data_quality_report.md`: what failed, how many rows, how you fixed it.)
+- Of 12,918 studies returned for Denmark, 7,830 have a site in the Copenhagen area and are kept; 5,088 are rejected.
+- In that area, 3,549 raw facility names were reduced to 988. Rigshospitalet alone appeared in 753 variants.
+- 10.9% of the kept trials have UNKNOWN status; 4.9% of Danish sites have no name and 4.5% no coordinates.
+- All critical integrity checks pass; 4 trials with unusual start dates are kept and reported.
+- Open: 94 groups of similar site names still to be reviewed.
 
+Integrity checks: [`src/pipeline/checks.py`](src/pipeline/checks.py)
 ## Limitations
 - The download uses `query.locn=Denmark` (a text match), so non-Danish sites are possible and are filtered in silver. Coordinates come from ClinicalTrials.gov `geoPoint`; some sites have none.
 - Phase paths are an approximation: programs are grouped by sponsor + drug name, and only Copenhagen-visible trials are seen.
