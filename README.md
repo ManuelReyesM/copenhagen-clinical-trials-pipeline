@@ -1,0 +1,60 @@
+# ctgov-dk-pipeline
+
+Small medallion-style data pipeline (bronze -> silver -> gold) on public ClinicalTrials.gov data
+for trial sites in Copenhagen, with data-quality rules, a rejected-records table and a run audit log.
+
+> Status: skeleton. Replace this section with what actually works when you finish.
+
+## Why
+Life-science data projects spend most of their time on messy entity data: the same hospital or
+sponsor written ten ways. This project cleans and unifies those names and reports what was wrong.
+
+## Layers
+| Layer | What it holds |
+|---|---|
+| bronze | raw API JSON, untouched, with run id and load time |
+| silver | flattened studies and sites, normalised names, validated; rejected rows in `silver.rejected` |
+| gold | answers in `sql/gold.sql` (trial landscape; program-level path analysis as an approximation) |
+| audit | rows in / out / rejected per layer per run |
+
+## Project structure
+- `src/pipeline/`: pipeline code (extract -> transform -> quality; `run.py` runs it all)
+- `sql/`: table schema (`schema.sql`) and gold views that answer the questions (`gold.sql`)
+- `tests/`: unit tests (`pytest`)
+- `analysis/`: analysis plan and findings
+- `dashboard/`: Streamlit app
+- `docs/`: data quality report
+- `data/`: local DuckDB database (not committed)
+
+`.venv/` is the local Python environment created by `python -m venv .venv`; it is not part of the project.
+
+## Question
+How are clinical trials in Copenhagen distributed between industry and non-industry sponsors, and how far do development programs get (phase 1, 1-2, 3)? See `analysis/README.md`.
+
+## Run
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m src.pipeline.extract   # download (bronze)
+python -m src.pipeline.run       # silver + gold from bronze
+pytest
+```
+
+## Data quality rules (silver)
+| Rule | Action | Why |
+|---|---|---|
+| missing_sponsor | reject | cannot group by sponsor |
+| no_copenhagen_site | reject | `query.locn` is a text match: the study has no Danish site in the Copenhagen area |
+| missing_start_date | flag | kept, excluded from time analysis |
+| unknown_status | flag | registry not verified for 2+ years; excluded from failure-rate analysis |
+| duplicate_site | fixed | same study + facility + city listed twice |
+
+## Data quality findings
+(Fill from `docs/data_quality_report.md`: what failed, how many rows, how you fixed it.)
+
+## Limitations
+- Sample capped at MAX_STUDIES; `query.locn` is a text match, so non-Danish sites are possible and filtered in silver.
+- Phase paths are an approximation: programs are grouped by sponsor + drug name, and only Copenhagen-visible trials are seen.
+- Name unification is rule-based (normalisation), not a full entity-resolution system.
+
+Source: ClinicalTrials.gov public API v2 (U.S. National Library of Medicine).

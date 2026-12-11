@@ -1,0 +1,55 @@
+{
+  "protocolSection": {
+    "identificationModule": {
+      "nctId": "NCT00000001",
+      "briefTitle": "Hand-written sample (replace with a real API sample)"
+    },
+    "statusModule": {
+      "overallStatus": "RECRUITING",
+      "startDateStruct": {
+        "date": "2024-03"
+      }
+    },
+    "sponsorCollaboratorsModule": {
+      "leadSponsor": {
+        "name": "Rigshospitalet",
+        "class": "OTHER"
+      }
+    },
+    "designModule": {
+      "phases": [
+        "PHASE2"
+      ],
+      "enrollmentInfo": {
+        "count": 120
+      }
+    },
+    "armsInterventionsModule": {
+      "interventions": [
+        {
+          "name": "Drug X",
+          "type": "DRUG"
+        }
+      ]
+    },
+    "contactsLocationsModule": {
+      "locations": [
+        {
+          "facility": "Rigshospitalet",
+          "city": "Copenhagen",
+          "country": "Denmark",
+          "status": "RECRUITING",
+          "geoPoint": {
+            "lat": 55.6761,
+            "lon": 12.5683
+          }
+        },
+        {
+          "facility": "Rigshospitalet, Copenhagen University Hospital",
+          "city": "København",
+          "country": "Denmark"
+        }
+      ]
+    }
+  }
+}
