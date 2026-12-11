@@ -51,6 +51,13 @@ pytest
 | unknown_status | flag | registry not verified for 2+ years; excluded from failure-rate analysis |
 | duplicate_site | fixed | same study + facility + city listed twice |
 
+## Findings
+1. Of 3,819 trials with a drug phase, 2,452 (64%) are industry-sponsored and 1,367 (36%) non-industry.
+2. Industry trials concentrate in phase 3 (57.2%, against 24.0% for non-industry).
+3. Non-industry trials lean towards phase 4, post-marketing research (35.0%, against 5.5% for industry). Phase 1 shares are similar (8.3% and 9.7%).
+
+Note: these are shares of trials by highest phase, not the probability of a drug advancing to the next phase.
+
 ## Data quality findings
 - Of 12,918 studies returned for Denmark, 7,830 have a site in the Copenhagen area and are kept; 5,088 are rejected.
 - In that area, 3,549 raw facility names were reduced to 988. Rigshospitalet alone appeared in 753 variants.
