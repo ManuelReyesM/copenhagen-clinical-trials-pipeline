@@ -1,8 +1,4 @@
-"""BRONZE: download raw study JSON and store it untouched, with load metadata.
-
-NOTE: written against the public ClinicalTrials.gov API v2 docs but NOT yet run
-against the live API. First thing to do: run it and check the real response.
-"""
+"""BRONZE: download raw study JSON and store it untouched, with load metadata."""
 import json
 import time
 import uuid
@@ -11,7 +7,7 @@ from datetime import datetime, timezone
 import duckdb
 import requests
 
-from . import config
+from . import audit, config
 
 
 def fetch_pages(session: requests.Session):
@@ -49,15 +45,19 @@ def run(con: duckdb.DuckDBPyConnection, run_id: str) -> int:
             run_id VARCHAR, fetched_at TIMESTAMP, nct_id VARCHAR, payload VARCHAR
         )""")
     now = datetime.now(timezone.utc)
+    started = now
     rows = []
     with requests.Session() as s:
         for study in fetch_pages(s):
             nct = study["protocolSection"]["identificationModule"]["nctId"]
             rows.append((run_id, now, nct, json.dumps(study)))
-    con.executemany("INSERT INTO bronze.raw_studies VALUES (?, ?, ?, ?)", rows)
+    if rows:
+        con.executemany("INSERT INTO bronze.raw_studies VALUES (?, ?, ?, ?)", rows)
+    audit.log(con, run_id, "bronze", started, rows_in=len(rows), rows_out=len(rows))
     return len(rows)
 
 
 if __name__ == "__main__":
+    config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(config.DB_PATH))
     print("loaded", run(con, str(uuid.uuid4())), "studies into bronze")

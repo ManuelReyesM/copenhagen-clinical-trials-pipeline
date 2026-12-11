@@ -3,7 +3,7 @@
 Small medallion-style data pipeline (bronze -> silver -> gold) on public ClinicalTrials.gov data
 for trial sites in Copenhagen, with data-quality rules, a rejected-records table and a run audit log.
 
-> Status: skeleton. Replace this section with what actually works when you finish.
+> Status: working end to end on live data (download, cleaning, quality rules, gold views, dashboard). Findings are being written up in `analysis/README.md`; numbers in `docs/data_quality_report.md` are generated from the last run.
 
 ## Why
 Life-science data projects spend most of their time on messy entity data: the same hospital or
@@ -44,7 +44,7 @@ pytest
 | Rule | Action | Why |
 |---|---|---|
 | missing_sponsor | reject | cannot group by sponsor |
-| no_copenhagen_site | reject | `query.locn` is a text match: the study has no Danish site in the Copenhagen area |
+| no_copenhagen_site | reject | the study has no Danish site in the Copenhagen area (the download is Denmark-wide; scope is applied in silver) |
 | missing_start_date | flag | kept, excluded from time analysis |
 | unknown_status | flag | registry not verified for 2+ years; excluded from failure-rate analysis |
 | duplicate_site | fixed | same study + facility + city listed twice |
@@ -53,7 +53,7 @@ pytest
 (Fill from `docs/data_quality_report.md`: what failed, how many rows, how you fixed it.)
 
 ## Limitations
-- Sample capped at MAX_STUDIES; `query.locn` is a text match, so non-Danish sites are possible and filtered in silver.
+- The download uses `query.locn=Denmark` (a text match), so non-Danish sites are possible and are filtered in silver. Coordinates come from ClinicalTrials.gov `geoPoint`; some sites have none.
 - Phase paths are an approximation: programs are grouped by sponsor + drug name, and only Copenhagen-visible trials are seen.
 - Name unification is rule-based (normalisation), not a full entity-resolution system.
 

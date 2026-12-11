@@ -30,3 +30,24 @@ def test_max_phase():
     assert max_phase(["PHASE1", "PHASE2"]) == 2
     assert max_phase(["EARLY_PHASE1"]) == 1
     assert max_phase(["NA"]) is None and max_phase([]) is None and max_phase(None) is None
+
+
+def test_alias_order():
+    from src.pipeline.aliases import canonical_org
+    assert canonical_org("novo nordisk investigational site") == "Sponsor placeholder site (hospital not named)"
+    assert canonical_org("novo nordisk") == "Novo Nordisk"
+    assert canonical_org("university copenhagen frederiksberg campus") == "University of Copenhagen"
+    assert canonical_org("frederiksberg hospital") == "Bispebjerg and Frederiksberg Hospital"
+    assert canonical_org("rigshospitalet research site") == "Rigshospitalet"
+
+
+def test_audit_logs_every_layer(tmp_path):
+    from datetime import datetime, timezone
+
+    import duckdb
+
+    from src.pipeline.audit import log
+    con = duckdb.connect(str(tmp_path / "data" / "x.duckdb")) if (tmp_path / "data").mkdir() is None else None
+    for layer in ("bronze", "silver", "gold"):
+        log(con, "r1", layer, datetime.now(timezone.utc), 1, 1)
+    assert con.execute("SELECT count(DISTINCT layer) FROM audit.pipeline_runs").fetchone()[0] == 3

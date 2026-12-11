@@ -1,12 +1,8 @@
-"""SILVER: flatten bronze JSON into tables, validate, and reject bad rows with a reason.
-
-Written against the public API v2 structure but not yet checked against a real response:
-run extract first and fix the paths below if the JSON differs.
-"""
+"""SILVER: flatten bronze JSON into tables, validate, and reject bad rows with a reason."""
 import json
 from datetime import date, datetime, timezone
 
-from . import config, quality
+from . import audit, config, quality
 from .aliases import canonical_org
 from .normalize import normalize_name
 from .phases import max_phase
@@ -127,6 +123,6 @@ def run(con, run_id: str) -> dict:
         i["nct_id"], i["intervention_raw"], i["intervention_norm"], i["intervention_type"]) for i in ivs_out])
     insert_many("INSERT INTO silver.rejected VALUES (?,?,?,?,?)", [(
         run_id, i.nct_id, i.rule, i.action, i.detail) for i in issues_out])
-    con.execute("INSERT INTO audit.pipeline_runs VALUES (?,?,?,?,?,?,?)", [
-        run_id, "silver", started, datetime.now(timezone.utc), len(payloads), len(studies), rejected_studies])
+    audit.log(con, run_id, "silver", started, rows_in=len(payloads), rows_out=len(studies),
+              rows_rejected=rejected_studies)
     return {"in": len(payloads), "out": len(studies), "rejected": rejected_studies}
