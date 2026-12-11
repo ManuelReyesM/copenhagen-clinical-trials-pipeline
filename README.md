@@ -15,7 +15,9 @@ sponsor written ten ways. This project cleans and unifies those names and report
 | bronze | raw API JSON, untouched, with run id and load time |
 | silver | flattened studies and sites, normalised names, validated; rejected rows in `silver.rejected` |
 | gold | answers in `sql/gold.sql` (trial landscape; program-level path analysis as an approximation) |
-| audit | rows in / out / rejected per layer per run |
+| audit | rows in / out / rejected per layer per run (`audit.pipeline_runs`) and integrity checks (`audit.check_results`) |
+
+See `docs/data_decisions.md` for how the data was interpreted (scope, groups, phases, names, programs).
 
 ## Project structure
 - `src/pipeline/`: pipeline code (extract -> transform -> quality; `run.py` runs it all)

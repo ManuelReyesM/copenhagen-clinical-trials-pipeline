@@ -8,7 +8,7 @@ ORG_ALIASES = [
     # 1. Hospitals and universities (they win over placeholders: "Rigshospitalet Research Site" is Rigshospitalet).
     ("Rigshospitalet", ["rigshospitalet"]),
     # "frederiksberg hospital" and not bare "frederiksberg": "University of Copenhagen, Frederiksberg Campus" is a university.
-    ("Bispebjerg and Frederiksberg Hospital", ["bispebjerg", "frederiksberg hospital"]),
+    ("Bispebjerg and Frederiksberg Hospital", ["bispebjerg", "frederiksberg hospital", "frederiksberg university hospital"]),
     ("Herlev and Gentofte Hospital", ["herlev", "gentofte"]),
     ("Hvidovre Hospital", ["hvidovre"]),
     ("Amager Hospital", ["amager"]),

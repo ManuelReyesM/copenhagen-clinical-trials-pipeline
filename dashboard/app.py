@@ -203,6 +203,19 @@ with t4:
         st.dataframe(top, use_container_width=True)
 
 with t5:
+    st.subheader("Integrity checks (last run)")
+    st.caption("Run automatically after every pipeline run. FAIL = pipeline bug (must be 0), WARN = suspicious data kept "
+               "and reported, INFO = figure to be aware of.")
+    try:
+        chk = q("SELECT check_name, kind, description, value, status FROM audit.check_results "
+                "WHERE run_id = (SELECT run_id FROM audit.check_results ORDER BY checked_at DESC LIMIT 1)")
+        icon = {"PASS": "✅ PASS", "WARN": "⚠️ WARN", "FAIL": "❌ FAIL", "INFO": "ℹ️ INFO", "ERROR": "❌ ERROR"}
+        chk["status"] = chk.status.map(icon)
+        st.dataframe(chk.rename(columns={"check_name": "Check", "kind": "Type", "description": "What it tests",
+                                         "value": "Value", "status": "Status"}),
+                     use_container_width=True, hide_index=True)
+    except Exception:
+        st.info("No integrity checks stored yet. Run: python -m src.pipeline.run")
     st.subheader("Data-quality rules applied")
     st.dataframe(q("SELECT rule, action, count(*) AS n FROM silver.rejected GROUP BY 1, 2 ORDER BY n DESC"),
                  use_container_width=True)

@@ -18,5 +18,12 @@ lines += [f"| {r} | {a} | {n:,} | {100 * n / n_in:.1f} |" for r, a, n in rules]
 lines += ["", "## Name unification (Copenhagen-area sites)",
           f"Distinct raw facility names: {raw:,} -> after the alias table: {canon:,}.", "",
           "Most variants merged into one name:", ""] + [f"- {name}: {v:,} raw variants" for name, v in top]
+try:
+    chk = con.execute("SELECT check_name, status, value, description FROM audit.check_results WHERE run_id = "
+                      "(SELECT run_id FROM audit.check_results ORDER BY checked_at DESC LIMIT 1)").fetchall()
+    lines += ["", "## Integrity checks (last run)", "", "| Check | Status | Value | What it tests |", "|---|---|---|---|"]
+    lines += [f"| {n} | {st} | {v:g} | {d} |" for n, st, v, d in chk]
+except duckdb.Error:
+    pass
 (root / "docs" / "data_quality_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 print("written docs/data_quality_report.md")

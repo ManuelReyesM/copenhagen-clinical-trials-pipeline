@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 import duckdb
 
-from . import audit, config, extract, transform
+from . import audit, checks, config, extract, transform
 
 
 def main():
@@ -25,11 +25,16 @@ def main():
         print("bronze:", extract.run(con, run_id), "studies downloaded")
     print("silver:", transform.run(con, run_id))
     started = datetime.now(timezone.utc)
-    con.execute((config.ROOT / "sql" / "gold.sql").read_text())
+    con.execute((config.ROOT / "sql" / "gold.sql").read_text(encoding="utf-8"))
     n_trials = con.execute("SELECT count(*) FROM gold.trials").fetchone()[0]
     n_views = con.execute("SELECT count(*) FROM information_schema.tables WHERE table_schema = 'gold'").fetchone()[0]
     audit.log(con, run_id, "gold", started, rows_in=n_trials, rows_out=n_views)  # rows_out = views built
     print(f"gold: {n_views} views over {n_trials} trials")
+    results = checks.run(con, run_id)
+    for r in results:
+        print(f"  [{r['status']:5}] {r['check_name']}: {r['value']:g}")
+    if any(r["status"] in ("FAIL", "ERROR") for r in results):
+        print("WARNING: at least one integrity check failed; see audit.check_results")
     print(con.execute("SELECT rule, action, count(*) n FROM silver.rejected GROUP BY ALL ORDER BY n DESC").fetchall())
 
 

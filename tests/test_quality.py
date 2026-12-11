@@ -7,7 +7,7 @@ from src.pipeline import transform
 from src.pipeline.aliases import canonical_org
 from src.pipeline.normalize import normalize_name
 
-FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "study_sample.json").read_text())
+FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "study_sample.json").read_text(encoding="utf-8"))
 
 
 def _study(nct, sponsor="Rigshospitalet", country="Denmark", city="Copenhagen", date="2024-03"):

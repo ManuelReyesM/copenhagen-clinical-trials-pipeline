@@ -80,11 +80,11 @@ def parse_start_date(raw: str | None) -> tuple[date | None, str | None]:
 def run(con, run_id: str) -> dict:
     """BRONZE -> SILVER. Rebuilds the silver tables from the latest copy of every study."""
     started = datetime.now(timezone.utc)
-    con.execute((config.ROOT / "sql" / "schema.sql").read_text())
+    con.execute((config.ROOT / "sql" / "schema.sql").read_text(encoding="utf-8"))  # makes sure the schemas exist
     # Silver is fully rebuilt on every run; dropping (not deleting) also applies schema changes such as new columns.
     for table in ("studies", "study_sites", "study_interventions", "rejected"):
         con.execute(f"DROP TABLE IF EXISTS silver.{table}")
-    con.execute((config.ROOT / "sql" / "schema.sql").read_text())
+    con.execute((config.ROOT / "sql" / "schema.sql").read_text(encoding="utf-8"))
 
     # One row per study even if bronze holds several downloads: keep the most recent.
     payloads = con.execute("""
